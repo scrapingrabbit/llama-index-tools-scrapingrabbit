@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional, Type
 
 from llama_index.core.tools import FunctionTool
 from llama_index.core.tools.tool_spec.base import BaseToolSpec
-from pydantic import BaseModel, Field, create_model
+from pydantic import BaseModel, Field, ValidationError, create_model
 from scrapingrabbit import ENDPOINTS, ScrapingRabbit, ScrapingRabbitError
 
 # Long answers (a full transcript, a big search page) are cut here so one call cannot flood the model's context.
@@ -60,10 +60,18 @@ class ScrapingRabbitToolSpec(BaseToolSpec):
 
     def _tool(self, endpoint: Dict[str, Any]) -> FunctionTool:
         method = getattr(self._client, endpoint["name"])
+        schema = _input_model(endpoint)
 
         def run(**kwargs: Any) -> str:
+            # FunctionTool passes the model's arguments through unchecked; validate them here so a missing or
+            # unknown argument goes back to the model as text instead of a Python TypeError.
             try:
-                data = method(**{name: value for name, value in kwargs.items() if value is not None})
+                arguments = schema.model_validate(kwargs).model_dump(exclude_none=True)
+            except ValidationError as error:
+                problems = "; ".join(f"{'.'.join(str(p) for p in e['loc']) or 'input'}: {e['msg']}" for e in error.errors())
+                return f"INVALID_ARGUMENTS: {problems}"
+            try:
+                data = method(**arguments)
             except ScrapingRabbitError as error:
                 return f"{error.code}: {error.message} (failed calls are not charged)"
             return _as_text(data, self._max_chars)
@@ -72,7 +80,7 @@ class ScrapingRabbitToolSpec(BaseToolSpec):
             fn=run,
             name=TOOL_PREFIX + endpoint["name"],
             description=endpoint["description"],
-            fn_schema=_input_model(endpoint),
+            fn_schema=schema,
         )
 
     def to_tool_list(self, *args: Any, **kwargs: Any) -> List[FunctionTool]:

@@ -67,6 +67,15 @@ class ToolSpecTests(unittest.TestCase):
         output = self.tools()["scrapingrabbit_youtube_transcript"].call(url="nocaptions")
         self.assertEqual(output.content, "UPSTREAM_NOT_FOUND: This video has no captions (failed calls are not charged)")
 
+    def test_bad_arguments_come_back_as_text_and_unknown_ones_are_dropped(self):
+        tool = self.tools()["scrapingrabbit_youtube_transcript"]
+        missing = tool.call()
+        self.assertTrue(missing.content.startswith("INVALID_ARGUMENTS:"), missing.content)
+        self.assertIn("url", missing.content)
+        self.assertEqual(REQUESTS, [])
+        tool.call(url="https://youtu.be/abc", lang="en")
+        self.assertEqual(REQUESTS[0]["query"], {"url": ["https://youtu.be/abc"]})
+
     def test_long_answers_are_cut(self):
         output = self.tools(max_chars=100)["scrapingrabbit_account_credits"].call()
         self.assertTrue(output.content.endswith("[cut at 100 characters]"))
