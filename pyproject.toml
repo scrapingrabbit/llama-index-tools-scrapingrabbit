@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llama-index-tools-scrapingrabbit"
+version = "0.1.0"
+description = "LlamaIndex tool spec for the ScrapingRabbit web data API: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Google and SEO data for agents."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["llama-index-core>=0.12.0,<0.15", "scrapingrabbit>=0.2.0,<1.0.0"]
+keywords = ["llama-index", "llamaindex", "tools", "agents", "scraping", "youtube-transcript", "tiktok", "instagram", "seo"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://scrapingrabbit.com"
+Documentation = "https://scrapingrabbit.com/docs"
+Repository = "https://github.com/scrapingrabbit/llama-index-tools-scrapingrabbit"
+Issues = "https://github.com/scrapingrabbit/llama-index-tools-scrapingrabbit/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["llama_index"]
