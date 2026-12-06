@@ -2,7 +2,7 @@
 
 LlamaIndex tool spec for the [ScrapingRabbit](https://scrapingrabbit.com) web data API: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Google and SEO data for agents.
 
-- Every API endpoint (31) as a LlamaIndex `FunctionTool`, with typed, described arguments.
+- Every API endpoint as a LlamaIndex `FunctionTool`, with typed, described arguments.
 - API refusals come back to the agent as text it can act on.
 - You pay credits only when a call returns data. Failed calls are free.
 - New accounts get 100 free credits and a first key, no card needed: [scrapingrabbit.com/login](https://scrapingrabbit.com/login).
@@ -16,14 +16,18 @@ export SCRAPINGRABBIT_API_KEY=sr_live_...
 
 ## Use
 
+The agent example also needs a model package: `pip install llama-index-llms-anthropic` and `export ANTHROPIC_API_KEY=...`.
+
 ```python
+import asyncio
+
 from llama_index.core.agent.workflow import FunctionAgent
 from llama_index.llms.anthropic import Anthropic
 from llama_index.tools.scrapingrabbit import ScrapingRabbitToolSpec
 
 tools = ScrapingRabbitToolSpec(include=["youtube_transcript", "domain_age_checker"]).to_tool_list()
 agent = FunctionAgent(tools=tools, llm=Anthropic(model="claude-sonnet-5-5"))
-response = await agent.run("How old is the domain example.com?")
+print(asyncio.run(agent.run("How old is the domain example.com?")))
 ```
 
 Leave out `include` to get every endpoint. Names come from `scrapingrabbit.ENDPOINTS`:
