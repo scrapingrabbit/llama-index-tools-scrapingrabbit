@@ -5,7 +5,7 @@ LlamaIndex tool spec for the [ScrapingRabbit](https://scrapingrabbit.com) web da
 - Every API endpoint as a LlamaIndex `FunctionTool`, with typed, described arguments.
 - API refusals come back to the agent as text it can act on.
 - You pay credits only when a call returns data. Failed calls are free.
-- New accounts get 100 free credits and a first key, no card needed: [scrapingrabbit.com/login](https://scrapingrabbit.com/login).
+- New accounts get 1,000 free credits and a first key, no card needed: [scrapingrabbit.com/login](https://scrapingrabbit.com/login).
 
 ## Install
 
