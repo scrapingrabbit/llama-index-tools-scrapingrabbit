@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "llama-index-tools-scrapingrabbit"
-version = "0.1.0"
+version = "0.1.1"
 description = "LlamaIndex tool spec for the ScrapingRabbit web data API: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Google and SEO data for agents."
 readme = "README.md"
 license = "MIT"
